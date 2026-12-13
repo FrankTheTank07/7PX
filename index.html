@@ -212,7 +212,7 @@
   }
 
   /* ---------- today ---------- */
-  .today-grid{display:grid;gap:16px}
+  .today-grid{display:grid;gap:16px;align-items:start}
   @media(min-width:860px){.today-grid{grid-template-columns:1.15fr .85fr}}
   .announce{padding:24px;position:relative;overflow:hidden}
   .announce::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--ok)}
@@ -234,6 +234,55 @@
   .clock-row .val{font-family:"IBM Plex Mono";font-weight:600;font-size:clamp(21px,5.4vw,27px);white-space:nowrap;font-variant-numeric:tabular-nums}
   .clock-row .val small{font-size:13px;color:var(--muted);font-weight:500}
   .clock-row.reset .val{color:var(--ember)}
+  .today-side{display:grid;gap:16px;align-content:start}
+  .calc{padding:22px 24px}
+  .calc [hidden]{display:none!important}
+  .calc h3{margin:0 0 4px;font-size:28px;font-weight:700;line-height:1.05}
+  .calc .hint{margin:0 0 16px;color:var(--muted);font-size:15px}
+  .calc-fields{display:grid;grid-template-columns:1.12fr .88fr;gap:12px}
+  .calc-field{min-width:0}
+  .calc-field label{display:block;font-weight:600;font-size:14.5px;margin-bottom:6px}
+  .calc-field input{
+    width:100%;min-height:50px;padding:10px 12px;border-radius:10px;
+    border:1px solid var(--line);background:var(--surface2);color:var(--ink);
+    font:600 16px "IBM Plex Mono",ui-monospace,monospace;
+  }
+  .calc-field input::placeholder{color:var(--muted);font-weight:400;font-size:14.5px}
+  .calc-field input[aria-invalid="true"]{border-color:var(--ember)}
+  .calc-presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+  .calc-presets>span{font-size:13.5px;font-weight:600;color:var(--muted)}
+  .calc-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .calc-chip{
+    min-height:44px;padding:8px 14px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface2);color:var(--ink);
+    font:600 14px "IBM Plex Mono",ui-monospace,monospace;
+  }
+  .calc-chip:hover{border-color:var(--gold)}
+  .calc-chip.active{background:var(--gold-bright);border-color:#8f6a17;color:#1d1708}
+  .calc-error{margin:12px 0 0;color:var(--ember);font-weight:600;font-size:14.5px}
+  .calc-result{
+    margin-top:16px;border:1.5px solid var(--gold);border-radius:12px;padding:16px 18px;
+    background:color-mix(in srgb, var(--gold-bright) 9%, var(--surface));
+  }
+  .calc-result.empty{border-style:dashed;border-color:var(--line);background:transparent}
+  .calc-empty{margin:0;color:var(--muted);font-size:15px}
+  .calc-out-lbl{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  .calc-out-time{font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:700;font-size:48px;line-height:1.08}
+  .calc-tz{font-family:"IBM Plex Mono",monospace;font-size:14.5px;font-weight:600;color:var(--muted);letter-spacing:.03em;white-space:nowrap}
+  .calc-out-date{font-weight:600;font-size:17px}
+  .calc-out-meta{color:var(--muted);font-size:14.5px;margin-top:4px}
+  .calc-rel-wrap{margin-top:12px}
+  .calc-rel{
+    display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;
+    letter-spacing:.04em;border:1.5px solid var(--ok);color:var(--ok);
+    border-radius:999px;padding:4px 12px;
+  }
+  .calc-rel.passed{border-color:var(--ember);color:var(--ember)}
+  @media(max-width:640px){
+    .calc{padding:20px 16px}
+    .calc-fields{grid-template-columns:1fr 1fr}
+    .calc-out-time{font-size:42px}
+  }
   .convert{margin-top:16px;padding:22px 24px}
   .convert h3{margin:0 0 4px;font-size:28px;font-weight:700}
   .convert .hint{margin:0 0 14px;color:var(--muted);font-size:15px}
@@ -582,6 +631,7 @@
         </nav>
       </div>
 
+      <div class="today-side">
       <div class="card clocks" aria-label="Live clocks">
         <div class="clock-row">
           <div class="lbl"><span data-i18n="clock.server">Server Time (ST)</span><small>UTC−2 · <span id="stDate">—</span></small></div>
@@ -595,6 +645,42 @@
           <div class="lbl"><span data-i18n="clock.reset">Next daily reset</span><small>00:00 ST · 02:00 UTC</small></div>
           <div class="val" id="resetCountdown">--:--:--</div>
         </div>
+      </div>
+
+      <div class="card calc" id="calcCard">
+        <h3 data-i18n="calc.title">Announcement time &rarr; your time</h3>
+        <p class="hint" data-i18n="calc.hint">Announcements are posted in Server Time (ST). Enter the date and time from the announcement, and we will show it in your local time.</p>
+        <div class="calc-fields">
+          <div class="calc-field">
+            <label for="calcDate" data-i18n="calc.date">Server date</label>
+            <input type="date" id="calcDate" />
+          </div>
+          <div class="calc-field">
+            <label for="calcTime" data-i18n="calc.time">Server time</label>
+            <input type="text" id="calcTime" data-i18n-ph="calc.timePh" placeholder="18:00, 1800, 6pm" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="calcError" />
+          </div>
+        </div>
+        <div class="calc-presets">
+          <span data-i18n="calc.presets">Common times</span>
+          <div class="calc-chips">
+            <button type="button" class="calc-chip" data-calc-preset="00:15" aria-pressed="false">00:15 ST</button>
+            <button type="button" class="calc-chip" data-calc-preset="12:00" aria-pressed="false">12:00 ST</button>
+            <button type="button" class="calc-chip" data-calc-preset="18:00" aria-pressed="false">18:00 ST</button>
+            <button type="button" class="calc-chip" data-calc-preset="23:00" aria-pressed="false">23:00 ST</button>
+          </div>
+        </div>
+        <p class="calc-error" id="calcError" role="alert" hidden></p>
+        <div class="calc-result empty" id="calcResult">
+          <p class="calc-empty" id="calcEmpty" data-i18n="calc.empty">Type a server time above — your local time will appear here.</p>
+          <div id="calcOut" hidden aria-live="polite">
+            <div class="calc-out-lbl" data-i18n="calc.yours">Your local time</div>
+            <div class="calc-out-time"><span id="calcLocalTime"></span> <span class="calc-tz" id="calcTz"></span></div>
+            <div class="calc-out-date" id="calcLocalDate"></div>
+            <div class="calc-out-meta" id="calcEcho"></div>
+          </div>
+          <div class="calc-rel-wrap" id="calcRelWrap" hidden><span class="calc-rel" id="calcRel"></span></div>
+        </div>
+      </div>
       </div>
     </div>
 
@@ -1556,6 +1642,11 @@
       "conv.title":"Horarios de eventos, convertidos para ti",
       "conv.hint":"Hora del servidor a la izquierda, tu hora local a la derecha. Marshal's Guard / Alliance Event (MG/AE) y Zombie Siege no tienen día fijo: consulta los anuncios; cuando se celebren, generalmente empiezan a las 00:15 ST. Desert Storm sigue activo esta temporada. Canyon Storm está suspendido durante la temporada actual; sus horarios se conservan para su regreso.",
       "conv.event":"Evento","conv.yours":"Tu hora",
+      "calc.title":"Hora del anuncio &rarr; tu hora",
+      "calc.hint":"Los anuncios se publican en hora del servidor (ST). Escribe la fecha y la hora del anuncio y te mostraremos tu hora local.",
+      "calc.date":"Fecha del servidor","calc.time":"Hora del servidor","calc.timePh":"18:00, 1800, 6pm",
+      "calc.presets":"Horas frecuentes","calc.yours":"Tu hora local",
+      "calc.empty":"Escribe una hora del servidor arriba y tu hora local aparecerá aquí.",
       "s2.title":"Reglas de la alianza","s2.sub":"Ocho reglas. Eso es toda la subida: el resto es trabajo en equipo.",
       "search.rules":"Busca en las reglas: prueba «tren», «colmena», «VS»…",
       "r1.t":"Lee los anuncios al entrar","r1.b":"Lee siempre los anuncios cuando inicies sesión. Durante la temporada, revisa los anuncios cada vez que inicies sesión: la alianza se moverá con cierta frecuencia. No publicamos muchos cada día, así que un minuto o menos de lectura suele bastar para ponerte al día.",
@@ -1648,6 +1739,11 @@
       "conv.title":"Horários dos eventos, convertidos para você",
       "conv.hint":"Hora do servidor à esquerda, sua hora local à direita. Marshal's Guard / Alliance Event (MG/AE) e Zombie Siege não têm dia fixo: confira os anúncios; quando realizados, geralmente começam às 00:15 ST. Desert Storm continua ativo nesta temporada. Canyon Storm está suspenso durante a temporada atual; seus horários ficam guardados para o retorno.",
       "conv.event":"Evento","conv.yours":"Sua hora",
+      "calc.title":"Horário do anúncio &rarr; seu horário",
+      "calc.hint":"Os anúncios são publicados no horário do servidor (ST). Digite a data e o horário do anúncio e mostraremos no seu horário local.",
+      "calc.date":"Data do servidor","calc.time":"Horário do servidor","calc.timePh":"18:00, 1800, 6pm",
+      "calc.presets":"Horários comuns","calc.yours":"Seu horário local",
+      "calc.empty":"Digite um horário do servidor acima — seu horário local aparecerá aqui.",
       "s2.title":"Regras da aliança","s2.sub":"Oito regras. Essa é toda a subida — o resto é trabalho em equipe.",
       "search.rules":"Busque nas regras: tente “trem”, “colmeia”, “VS”…",
       "r1.t":"Leia os anúncios ao entrar","r1.b":"Sempre leia os anúncios quando entrar no jogo. Durante a temporada, confira os anúncios toda vez que entrar — a aliança se moverá com certa frequência. Não publicamos muitos por dia, então um minuto ou menos de leitura costuma bastar para se atualizar.",
@@ -1740,6 +1836,11 @@
       "conv.title":"이벤트 시간, 내 시간대로 변환",
       "conv.hint":"왼쪽은 서버 시간, 오른쪽은 내 현지 시간입니다. Marshal's Guard / Alliance Event (MG/AE)와 Zombie Siege는 고정 요일이 없습니다 — 날짜는 공지를 확인하세요. 개최될 때는 일반적으로 00:15 ST에 시작합니다. Desert Storm은 이번 시즌에도 진행됩니다. Canyon Storm은 현재 시즌 동안 중단되며, 아래 시간은 복귀 시를 위해 보관한 것입니다.",
       "conv.event":"이벤트","conv.yours":"내 시간",
+      "calc.title":"공지 시간 &rarr; 내 현지 시간",
+      "calc.hint":"공지는 서버 시간(ST)으로 게시됩니다. 공지에 적힌 날짜와 시간을 입력하면 내 현지 시간으로 보여드립니다.",
+      "calc.date":"서버 날짜","calc.time":"서버 시간","calc.timePh":"18:00, 1800, 6pm",
+      "calc.presets":"자주 쓰는 시간","calc.yours":"내 현지 시간",
+      "calc.empty":"위에 서버 시간을 입력하면 여기에 내 현지 시간이 표시됩니다.",
       "s2.title":"연맹 규칙","s2.sub":"규칙은 여덟 가지. 그게 전부입니다 — 나머지는 팀워크입니다.",
       "search.rules":"규칙 검색 — “기차”, “하이브”, “VS”를 입력해 보세요…",
       "r1.t":"접속하면 공지부터 읽기","r1.b":"접속할 때마다 공지를 읽으세요. 시즌 중에는 접속할 때마다 공지를 확인하세요 — 연맹이 다소 자주 이동할 예정입니다. 하루에 많이 게시하지 않으므로 1분 이내면 대부분 따라잡을 수 있습니다.",
@@ -1832,6 +1933,11 @@
       "conv.title":"Jadwal event, dikonversi untukmu",
       "conv.hint":"Waktu Server di kiri, waktu lokalmu di kanan. Marshal's Guard / Alliance Event (MG/AE) dan Zombie Siege tidak punya hari tetap — periksa pengumuman untuk harinya; saat diadakan, umumnya dimulai pukul 00:15 ST. Desert Storm tetap aktif musim ini. Canyon Storm ditangguhkan selama musim ini; jadwalnya di bawah disimpan untuk saat kembali.",
       "conv.event":"Event","conv.yours":"Waktumu",
+      "calc.title":"Waktu pengumuman &rarr; waktumu",
+      "calc.hint":"Pengumuman diposting dalam Waktu Server (ST). Masukkan tanggal dan waktu dari pengumuman, dan kami akan menampilkannya dalam waktu lokalmu.",
+      "calc.date":"Tanggal server","calc.time":"Waktu server","calc.timePh":"18:00, 1800, 6pm",
+      "calc.presets":"Waktu umum","calc.yours":"Waktu lokalmu",
+      "calc.empty":"Ketik waktu server di atas — waktu lokalmu akan muncul di sini.",
       "s2.title":"Aturan Aliansi","s2.sub":"Delapan aturan. Itu saja pendakiannya — sisanya kerja sama tim.",
       "search.rules":"Cari aturan — coba “kereta”, “sarang”, “VS”…",
       "r1.t":"Baca pengumuman saat login","r1.b":"Selalu baca pengumuman saat kamu login. Selama musim ini, periksa pengumuman setiap kali kamu login — aliansi akan cukup sering berpindah. Kami tidak memposting banyak setiap hari, jadi membaca semenit atau kurang biasanya cukup untuk mengejar ketertinggalan.",
@@ -1936,6 +2042,8 @@
     });
     /* Drawer toggle labels/aria follow the language; open state is kept. */
     refreshAllToggles();
+    /* Calculator output follows the language too. */
+    renderCalc(calcErrorShown);
     /* Refresh button aria-label/title follow the language too. */
     var rb = $("#refreshBtn");
     if (rb){
@@ -1947,6 +2055,198 @@
     }
   }
   $("#langSelect").addEventListener("change", function(){ applyLang(this.value); });
+
+  /* ================= announcement time calculator =================
+     Announcements are posted in Server Time (ST = UTC-2, same offset
+     as the live clocks). Members enter the announced server date/time
+     and instantly see their own local date/time — no submit button. */
+  var CALC_STRINGS = {
+    en:{ echo:"Announcement: {time} ST · {date}", startsIn:"Starts in {t}",
+         passed:"Already passed · {t} ago", now:"Starting now",
+         errTime:"That time does not look right — try 18:00, 1800, or 6pm.",
+         errDate:"Please pick a valid server date.",
+         chip:"Use {t} server time", prevDay:"previous day", nextDay:"next day",
+         ud:"d", uh:"h", um:"m" },
+    es:{ echo:"Anuncio: {time} ST · {date}", startsIn:"Empieza en {t}",
+         passed:"Ya pasó · hace {t}", now:"Empieza ahora",
+         errTime:"Esa hora no se ve bien: prueba 18:00, 1800 o 6pm.",
+         errDate:"Elige una fecha del servidor válida.",
+         chip:"Usar las {t} hora del servidor", prevDay:"día anterior", nextDay:"día siguiente",
+         ud:"d", uh:"h", um:"min" },
+    pt:{ echo:"Anúncio: {time} ST · {date}", startsIn:"Começa em {t}",
+         passed:"Já passou · há {t}", now:"Começando agora",
+         errTime:"Esse horário não parece certo — tente 18:00, 1800 ou 6pm.",
+         errDate:"Escolha uma data do servidor válida.",
+         chip:"Usar {t} horário do servidor", prevDay:"dia anterior", nextDay:"dia seguinte",
+         ud:"d", uh:"h", um:"min" },
+    ko:{ echo:"공지: {time} ST · {date}", startsIn:"{t} 후 시작",
+         passed:"이미 지남 · {t} 전", now:"지금 시작",
+         errTime:"시간 형식이 올바르지 않습니다 — 18:00, 1800, 6pm처럼 입력하세요.",
+         errDate:"올바른 서버 날짜를 선택하세요.",
+         chip:"서버 시간 {t} 사용", prevDay:"전날", nextDay:"다음 날",
+         ud:"일", uh:"시간", um:"분" },
+    id:{ echo:"Pengumuman: {time} ST · {date}", startsIn:"Mulai dalam {t}",
+         passed:"Sudah lewat · {t} lalu", now:"Mulai sekarang",
+         errTime:"Waktu itu sepertinya tidak tepat — coba 18:00, 1800, atau 6pm.",
+         errDate:"Pilih tanggal server yang valid.",
+         chip:"Gunakan waktu server {t}", prevDay:"hari sebelumnya", nextDay:"hari berikutnya",
+         ud:" hari", uh:" jam", um:" menit" }
+  };
+  var calcDateEl = $("#calcDate"), calcTimeEl = $("#calcTime"),
+      calcErrorEl = $("#calcError"), calcResultEl = $("#calcResult"),
+      calcEmptyEl = $("#calcEmpty"), calcOutEl = $("#calcOut"),
+      calcRelWrap = $("#calcRelWrap"), calcRelEl = $("#calcRel");
+  var calcChips = $$("[data-calc-preset]");
+  var calcErrorShown = false, calcErrorTimer = null;
+
+  function calcStrings(){ return CALC_STRINGS[currentLang] || CALC_STRINGS.en; }
+  function calcLocale(){
+    return {en:"en-US", es:"es", pt:"pt-BR", ko:"ko", id:"id"}[currentLang] || "en-US";
+  }
+
+  /* Default the date to today in Server Time. */
+  (function(){
+    var st = new Date(Date.now() - 2*3600*1000);
+    calcDateEl.value = st.getUTCFullYear() + "-" + pad(st.getUTCMonth()+1) + "-" + pad(st.getUTCDate());
+  })();
+
+  /* Accepts 18:00, 1800, 6:00 PM, 6pm, 18, 6:30pm, with an optional
+     trailing ST. Returns {h,m}, {empty:true}, {incomplete:true}
+     (still typing, e.g. "18:"), or null for invalid input. */
+  function parseServerTime(raw){
+    var s = String(raw || "").trim().toUpperCase()
+      .replace(/\s+/g, "").replace(/\./g, "").replace(/ST$/, "");
+    if (!s) return {empty:true};
+    if (/^\d{1,2}:$/.test(s) || /^\d{1,2}(:\d{1,2})?[AP]$/.test(s)) return {incomplete:true};
+    var mer = null, mm = s.match(/(AM|PM)$/);
+    if (mm){ mer = mm[1]; s = s.slice(0, -2); }
+    var h, min;
+    if (s.indexOf(":") !== -1){
+      var p = s.split(":");
+      if (p.length !== 2 || !/^\d{1,2}$/.test(p[0]) || !/^\d{1,2}$/.test(p[1])) return null;
+      h = +p[0]; min = +p[1];
+    } else if (/^\d{1,2}$/.test(s)){ h = +s; min = 0; }
+    else if (/^\d{3,4}$/.test(s)){ h = +s.slice(0, -2); min = +s.slice(-2); }
+    else return null;
+    if (min > 59) return null;
+    if (mer){
+      if (h < 1 || h > 12) return null;
+      if (mer === "PM" && h !== 12) h += 12;
+      if (mer === "AM" && h === 12) h = 0;
+    } else if (h > 23) return null;
+    return {h:h, m:min};
+  }
+  function parseServerDate(raw){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(raw || "").trim());
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var check = new Date(Date.UTC(y, mo-1, d));
+    if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo-1 || check.getUTCDate() !== d) return null;
+    return {y:y, mo:mo, d:d};
+  }
+  function calcDuration(ms, L){
+    var mins = Math.max(1, Math.round(Math.abs(ms) / 60000));
+    var d = Math.floor(mins / 1440), h = Math.floor(mins % 1440 / 60), m = mins % 60, parts = [];
+    if (d) parts.push(d + L.ud);
+    if (h) parts.push(h + L.uh);
+    if (!d && m) parts.push(m + L.um);
+    if (!parts.length) parts.push(mins + L.um);
+    return parts.join(" ");
+  }
+  function setCalcError(msg, showNow, field){
+    if (calcErrorTimer){ clearTimeout(calcErrorTimer); calcErrorTimer = null; }
+    if (!msg){
+      calcErrorShown = false;
+      calcErrorEl.hidden = true;
+      calcTimeEl.removeAttribute("aria-invalid");
+      calcDateEl.removeAttribute("aria-invalid");
+      return;
+    }
+    function show(){
+      calcErrorShown = true;
+      if (calcErrorEl.textContent !== msg) calcErrorEl.textContent = msg;
+      calcErrorEl.hidden = false;
+      calcTimeEl.removeAttribute("aria-invalid");
+      calcDateEl.removeAttribute("aria-invalid");
+      if (field) field.setAttribute("aria-invalid", "true");
+    }
+    /* While typing, wait a beat before calling it invalid. */
+    if (showNow) show(); else calcErrorTimer = setTimeout(show, 700);
+  }
+  function renderCalc(showErrorNow){
+    var L = calcStrings(), loc = calcLocale();
+    calcChips.forEach(function(chip){
+      chip.setAttribute("aria-label",
+        L.chip.replace("{t}", chip.getAttribute("data-calc-preset")));
+    });
+    var t = parseServerTime(calcTimeEl.value);
+    var date = parseServerDate(calcDateEl.value);
+    calcChips.forEach(function(chip){
+      var p = chip.getAttribute("data-calc-preset").split(":");
+      var on = !!(t && !t.empty && !t.incomplete && t.h === +p[0] && t.m === +p[1]);
+      chip.classList.toggle("active", on);
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (t && (t.empty || t.incomplete)){
+      setCalcError(null);
+      calcOutEl.hidden = true; calcRelWrap.hidden = true;
+      calcEmptyEl.hidden = false; calcResultEl.classList.add("empty");
+      return;
+    }
+    if (!t || !date){
+      calcOutEl.hidden = true; calcRelWrap.hidden = true; calcEmptyEl.hidden = true;
+      calcResultEl.classList.add("empty");
+      setCalcError(!t ? L.errTime : L.errDate, showErrorNow, !t ? calcTimeEl : calcDateEl);
+      return;
+    }
+    setCalcError(null);
+    /* ST is UTC-2, so the UTC instant is the server wall time + 2h;
+       the browser then renders it in the visitor timezone (DST-safe). */
+    var targetMs = Date.UTC(date.y, date.mo-1, date.d, t.h + 2, t.m, 0);
+    var local = new Date(targetMs);
+    var tzAbbr = "";
+    try {
+      var parts = new Intl.DateTimeFormat(loc, {hour:"numeric", timeZoneName:"short"}).formatToParts(local);
+      for (var i = 0; i < parts.length; i++){
+        if (parts[i].type === "timeZoneName") tzAbbr = parts[i].value;
+      }
+    } catch(e){}
+    $("#calcLocalTime").textContent =
+      local.toLocaleTimeString(loc, {hour:"numeric", minute:"2-digit"});
+    var tzFull = tzName ? tzName.replace(/_/g, " ") : "";
+    $("#calcTz").textContent = tzAbbr + (tzFull && tzFull !== tzAbbr ? " · " + tzFull : "");
+    var serverDayMs = Date.UTC(date.y, date.mo-1, date.d);
+    var localDayMs = Date.UTC(local.getFullYear(), local.getMonth(), local.getDate());
+    var shift = Math.round((localDayMs - serverDayMs) / 86400000);
+    $("#calcLocalDate").textContent =
+      local.toLocaleDateString(loc, {weekday:"long", month:"long", day:"numeric", year:"numeric"}) +
+      (shift < 0 ? " (" + L.prevDay + ")" : shift > 0 ? " (" + L.nextDay + ")" : "");
+    var serverDateStr = new Date(serverDayMs).toLocaleDateString(loc,
+      {timeZone:"UTC", weekday:"short", month:"short", day:"numeric", year:"numeric"});
+    $("#calcEcho").textContent = L.echo
+      .replace("{time}", pad(t.h) + ":" + pad(t.m))
+      .replace("{date}", serverDateStr);
+    var diff = targetMs - Date.now(), relText, passed = false;
+    if (Math.abs(diff) < 60000) relText = L.now;
+    else if (diff > 0) relText = L.startsIn.replace("{t}", calcDuration(diff, L));
+    else { relText = L.passed.replace("{t}", calcDuration(diff, L)); passed = true; }
+    if (calcRelEl.textContent !== relText) calcRelEl.textContent = relText;
+    calcRelEl.classList.toggle("passed", passed);
+    calcEmptyEl.hidden = true; calcOutEl.hidden = false; calcRelWrap.hidden = false;
+    calcResultEl.classList.remove("empty");
+  }
+  calcTimeEl.addEventListener("input", function(){ renderCalc(false); });
+  calcDateEl.addEventListener("input", function(){ renderCalc(false); });
+  calcDateEl.addEventListener("change", function(){ renderCalc(true); });
+  calcChips.forEach(function(chip){
+    chip.addEventListener("click", function(){
+      calcTimeEl.value = chip.getAttribute("data-calc-preset");
+      renderCalc(true);
+    });
+  });
+  renderCalc(false);
+  /* Keep the starts-in / already-passed label fresh. */
+  setInterval(function(){ renderCalc(calcErrorShown); }, 30000);
 
   /* ================= refresh (cache-busting reload) =================
      For members stuck on a cached copy: clear Cache Storage and any
