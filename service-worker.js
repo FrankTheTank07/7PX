@@ -1,48 +1,21 @@
-const CACHE_NAME = "7px-hub-v44";
-const ASSETS = [
-  "./",
-  "index.html",
-  "calendar/events/",
-  "calendar/events/index.html",
-  "styles.css",
-  "app.js",
-  "manifest.webmanifest",
-  "assets/icon-192.png",
-  "assets/icon-512.png",
-  "assets/Header.PNG",
-  "assets/marshals-guard.jpg",
-  "assets/desert-storm.jpg",
-  "assets/canyon-storm.jpg",
-  "assets/zombie-siege-event.jpg",
-  "assets/zombie-siege-wall-menu.jpg",
-  "assets/zombie-siege-wall-squads.jpg"
-];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+// Cleanup worker for the previous 7PX hub.
+// The current page is a self-contained index.html and does not register a
+// service worker. Existing clients that update to this file clear old caches,
+// unregister, and reload once so they receive the new design.
+self.addEventListener("install", () => {
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
-    ).then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") {
-    return;
-  }
-
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        return response;
-      })
-      .catch(() => caches.match(event.request))
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+      await self.registration.unregister();
+      const clients = await self.clients.matchAll({ type: "window" });
+      await Promise.all(
+        clients.map((client) => client.navigate(client.url).catch(() => undefined))
+      );
+    })()
   );
 });
