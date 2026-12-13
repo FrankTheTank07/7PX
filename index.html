@@ -58,14 +58,15 @@
        the translucent status-bar gradient reaches well below
        env(safe-area-inset-top) — the header row sat ~60pt from the top
        with the gradient extending to ~80pt — so safe-area alone left the
-       brand/language row blurred. 36px more puts it clearly below the
-       gradient. Stays 0 in normal Safari/desktop, so that header height
+       brand/language row blurred. 52px more puts it clearly below the
+       gradient. (36px still left the selector/toggle top edge touching
+       the fading gradient on Frank's home-screen test, so +16px.) Stays 0 in normal Safari/desktop, so that header height
        is unchanged. */
     --top-extra:0px;
   }
-  html.standalone{--top-extra:36px}
+  html.standalone{--top-extra:52px}
   @media (display-mode: standalone), (display-mode: fullscreen){
-    :root{--top-extra:36px}
+    :root{--top-extra:52px}
   }
   /* Dark theme: same basalt/gold identity, cream areas become dark
      basalt-brown surfaces. Applied when the toggle (or the saved/system
@@ -128,7 +129,7 @@
      basalt background fills the safe-area region so the translucent
      status-bar gradient has nothing to hide. Insets are 0 in normal
      browsers/desktop, so layout there is unchanged. Standalone mode adds
-     --top-extra (36px) on top, because the iOS gradient extends below
+     --top-extra (52px) on top, because the iOS gradient extends below
      the safe-area inset and still blurred the header row. */
   .topbar{
     position:sticky;top:0;z-index:50;
