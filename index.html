@@ -4,6 +4,11 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#161310" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="7PX" />
 <script>document.documentElement.classList.add("js");</script>
 <link rel="icon" href="data:," />
 <title>7PX Seven Peaks — Last War: Survival Alliance</title>
@@ -36,7 +41,7 @@
     }
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;background:var(--basalt)}
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -53,14 +58,23 @@
   :focus-visible{outline:3px solid var(--ember);outline-offset:2px;border-radius:4px}
   img{max-width:100%;display:block}
   .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-  section{scroll-margin-top:76px}
+  section{scroll-margin-top:calc(76px + env(safe-area-inset-top, 0px))}
 
   /* ---------- top bar ---------- */
+  /* Solid background + safe-area padding: in iOS home-screen (standalone)
+     mode with viewport-fit=cover, the status bar / Dynamic Island overlays
+     the top of the page. Reserving env(safe-area-inset-top) keeps the
+     7PX brand and language selector fully below it at rest, and the solid
+     basalt background fills the safe-area region so the translucent
+     status-bar gradient has nothing to hide. Insets are 0 in normal
+     browsers/desktop, so layout there is unchanged. */
   .topbar{
     position:sticky;top:0;z-index:50;
-    background:color-mix(in srgb, var(--basalt) 94%, transparent);
+    background:var(--basalt);
     color:var(--paper);border-bottom:1px solid #3a3222;
-    backdrop-filter:blur(8px);
+    padding-top:env(safe-area-inset-top, 0px);
+    padding-left:env(safe-area-inset-left, 0px);
+    padding-right:env(safe-area-inset-right, 0px);
   }
   .topbar-in{display:flex;align-items:center;gap:14px;min-height:56px}
   .brand{display:flex;align-items:center;gap:10px;color:var(--paper);text-decoration:none;font-family:"Barlow Condensed";font-weight:700;font-size:24px;letter-spacing:.06em;padding:6px 2px}
@@ -184,7 +198,7 @@
     transition:grid-template-rows .45s ease, visibility 0s;
   }
   html.js .drawer.no-anim .peak-body{transition:none}
-  #converter{scroll-margin-top:76px}
+  #converter{scroll-margin-top:calc(76px + env(safe-area-inset-top, 0px))}
   @media(max-width:640px){
     .drawer .peak-head{gap:10px;padding:18px 2px}
     .drawer .peak-num{font-size:11px;padding:4px 6px;margin-top:0}
@@ -457,9 +471,11 @@
   /* ---------- bottom nav (mobile) ---------- */
   .bottomnav{
     position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;
-    background:color-mix(in srgb, var(--basalt) 96%, transparent);backdrop-filter:blur(10px);
+    background:var(--basalt);
     border-top:1px solid #3a3222;
     padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    padding-left:env(safe-area-inset-left, 0px);
+    padding-right:env(safe-area-inset-right, 0px);
   }
   .bottomnav-in{display:grid;grid-template-columns:repeat(7,1fr)}
   .bottomnav a{
@@ -489,13 +505,14 @@
   @media(max-width:899px){
     .bottomnav{display:block}
     body{padding-bottom:calc(64px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
-    section{scroll-margin-top:64px}
+    section{scroll-margin-top:calc(64px + env(safe-area-inset-top, 0px))}
   }
 
   /* ---------- lightbox ---------- */
   .lightbox{
     position:fixed;inset:0;z-index:100;background:rgba(10,8,5,.94);display:none;
-    align-items:center;justify-content:center;flex-direction:column;padding:18px;
+    align-items:center;justify-content:center;flex-direction:column;
+    padding:calc(18px + env(safe-area-inset-top, 0px)) 18px calc(18px + env(safe-area-inset-bottom, 0px));
   }
   .lightbox.open{display:flex}
   .lightbox img{max-width:min(96vw,860px);max-height:76vh;width:auto;height:auto;border-radius:10px;border:1px solid #4a3f27}
@@ -507,7 +524,7 @@
     display:flex;align-items:center;justify-content:center;
   }
   .lb-prev{left:12px}.lb-next{right:12px}
-  .lb-close{top:16px;right:16px;transform:none}
+  .lb-close{top:calc(16px + env(safe-area-inset-top, 0px));right:calc(16px + env(safe-area-inset-right, 0px));transform:none}
   .lb-btn:hover{background:#3a3222}
 </style>
 </head>
